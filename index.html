@@ -6,13 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Boodschappen">
-<meta name="theme-color" content="#F2F5EE" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#17131B" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0D1130">
 <title>Boodschappen</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231E7F4A'/%3E%3Cpath d='M18 33l10 10 19-22' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FF8A1E'/%3E%3Cpath d='M18 33l10 10 19-22' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>
 /* ───────────── INSTELLING ─────────────
    Plak hier het adres van je Cloudflare Worker (zonder / aan het eind).
@@ -22,20 +21,13 @@ const API_URL = "https://boodschappen.a-khodaie1.workers.dev";
 <style>
 /* Layout: één kolom op telefoonbreedte; invoer bovenaan vast, tabs onderaan vast. */
 :root{
-  --bg:#F2F5EE; --surface:#FFFFFF; --ink:#281B31; --muted:#6F6777; --line:#DDE3D6;
-  --accent:#1E7F4A; --accent-ink:#FFFFFF; --accent-soft:#DDF0E2;
-  --nudge:#FBE9A9; --nudge-ink:#4A3A00; --danger:#B3372F;
-  --display:"Bricolage Grotesque","Avenir Next Condensed","Trebuchet MS",sans-serif;
+  --bg:#0D1130; --surface:#1A2050; --ink:#F5F2FF; --muted:#A9A8D6; --line:#2E3670;
+  --accent:#FF8A1E; --accent-ink:#1A0E00; --accent-soft:#4A2E12;
+  --nudge:#FFD23F; --nudge-ink:#2A1C00; --danger:#FF7A85;
+  --ki-a:#3FD0FF; --ki-b:#E24BFF;
+  --display:"Bangers","Impact","Arial Narrow Bold",sans-serif;
   --body:"Figtree","Avenir Next","Segoe UI",system-ui,sans-serif;
-  color-scheme:light;
-}
-@media (prefers-color-scheme: dark){
-  :root{
-    --bg:#17131B; --surface:#221C28; --ink:#F0ECF2; --muted:#A79DB0; --line:#352D3D;
-    --accent:#4CC27F; --accent-ink:#0D1F14; --accent-soft:#1E3A2A;
-    --nudge:#4A3F12; --nudge-ink:#FBE9A9; --danger:#F08A80;
-    color-scheme:dark;
-  }
+  color-scheme:dark;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
@@ -46,8 +38,9 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:0 16px calc(84px + env(safe-area-inset-bottom))}
 
 header{display:flex;align-items:baseline;gap:12px;padding:18px 0 10px}
-h1{font:800 30px/1 var(--display);letter-spacing:-.02em;margin:0;flex:1}
-h1 small{font:500 14px var(--body);color:var(--muted);letter-spacing:0;margin-left:8px}
+h1{font:400 38px/1 var(--display);letter-spacing:.03em;transform:skewX(-6deg);transform-origin:left;margin:0;flex:1}
+h1 span{background:linear-gradient(180deg,#FFE066,#FF8A1E 70%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #7A2E00)}
+h1 small{display:inline-block;transform:skewX(6deg);font:500 14px var(--body);color:var(--muted);letter-spacing:0;margin-left:8px}
 .status{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);min-height:44px;padding:0 4px}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--muted)}
 .dot.ok{background:var(--accent)} .dot.off{background:#D08A1E}
@@ -67,9 +60,10 @@ h1 small{font:500 14px var(--body);color:var(--muted);letter-spacing:0;margin-le
 .chip small{color:var(--muted);font-weight:400}
 
 .nudge{background:var(--nudge);color:var(--nudge-ink);border-radius:16px;padding:12px 14px 14px;margin:4px 0 14px}
-.nudge h2{font:800 17px var(--display);margin:0 0 8px}
+.nudge h2{font:400 17px var(--display);margin:0 0 8px}
 .nudge .chips{display:flex;flex-wrap:wrap;gap:6px}
-.nudge .chip{background:color-mix(in srgb,var(--surface) 70%,transparent);border-color:transparent;color:inherit}
+.nudge .chip{background:rgb(255 255 255/.55);border-color:transparent;color:inherit}
+.nudge .chip .plus{color:#B84A00}
 .nudge .chip small{color:inherit;opacity:.7}
 
 .group{margin-bottom:14px}
@@ -92,11 +86,11 @@ h1 small{font:500 14px var(--body);color:var(--muted);letter-spacing:0;margin-le
 .row.done .meta b{color:var(--muted)}
 .tag{display:inline-block;background:var(--accent-soft);border-radius:6px;padding:0 6px;color:var(--ink)}
 .icon{flex:none;width:48px;display:grid;place-items:center;color:var(--muted);font-size:22px;line-height:1}
-.icon.on{color:#D9A300}
+.icon.on{color:#FFD23F}
 .icon.add{color:var(--accent);font-weight:700;font-size:26px}
 
 .empty{text-align:center;color:var(--muted);padding:28px 12px}
-.empty strong{display:block;font:800 22px var(--display);color:var(--ink);margin-bottom:4px}
+.empty strong{display:block;font:400 22px var(--display);color:var(--ink);margin-bottom:4px}
 .lead{color:var(--muted);margin:2px 4px 14px;font-size:15px}
 .banner{background:var(--surface);border:1.5px dashed var(--line);border-radius:14px;padding:10px 14px;font-size:14px;color:var(--muted);margin-bottom:12px}
 
@@ -109,7 +103,7 @@ nav button[aria-current="page"]{color:var(--accent)}
 .overlay{position:fixed;inset:0;background:rgb(20 12 26/.5);z-index:20;display:flex;align-items:flex-end;justify-content:center}
 .overlay[hidden]{display:none}
 .sheet{background:var(--bg);width:100%;max-width:560px;max-height:92%;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
-.sheet h2{font:800 22px var(--display);margin:0}
+.sheet h2{font:400 22px var(--display);margin:0}
 .sheet label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
 .sheet input[type=text],.sheet select,.sheet textarea{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:12px;font-size:17px;font-weight:400;color:var(--ink);width:100%}
 .sheet textarea{min-height:180px;resize:vertical}
@@ -121,15 +115,55 @@ nav button[aria-current="page"]{color:var(--accent)}
 .hint{font-size:14px;color:var(--muted);margin:0}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px;z-index:30;max-width:90%}
 .toast[hidden]{display:none}
-@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+/* Arena: twee pixelvechters die elkaars energiestraal wegduwen; het botspunt schuift mee met het krachtniveau */
+.arena{position:relative;height:100px;border-radius:18px;overflow:hidden;margin-bottom:10px;flex:none;--a:.42;--b:.58;
+  background:radial-gradient(120% 150% at 50% 125%,#4A2285 0%,#171C4C 55%,#0A0D26 100%)}
+.arena::before{content:"";position:absolute;inset:-20% -50%;background:repeating-linear-gradient(100deg,transparent 0 26px,rgb(255 255 255/.06) 26px 28px);animation:rush 1.1s linear infinite}
+.arena canvas{position:absolute;top:14px;width:36px;height:42px;image-rendering:pixelated;animation:bob .5s steps(2) infinite alternate}
+#spL{left:12px} #spR{right:12px;animation-delay:.25s}
+.beam{position:absolute;top:30px;height:10px;border-radius:5px;animation-duration:2.8s;animation-timing-function:ease-in-out;animation-iteration-count:infinite;animation-direction:alternate}
+.beam.l{left:46px;background:linear-gradient(90deg,#1E8BFF,#C9F4FF);box-shadow:0 0 12px 3px rgb(63 208 255/.6);animation-name:pushL}
+.beam.r{right:46px;background:linear-gradient(270deg,#B01EE0,#FBD6FF);box-shadow:0 0 12px 3px rgb(226 75 255/.6);animation-name:pushR}
+.clash{position:absolute;top:35px;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:radial-gradient(circle,#fff 0 18%,#FFE066 40%,rgb(255 138 30/.5) 62%,transparent 72%);animation:pushC 2.8s ease-in-out infinite alternate}
+.clash::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 8%,#fff 9% 10%,transparent 11% 30%,#fff 31% 32%,transparent 33% 55%,#fff 56% 57%,transparent 58% 80%,#fff 81% 82%,transparent 83%);-webkit-mask:radial-gradient(circle,transparent 30%,#000 32% 68%,transparent 70%);mask:radial-gradient(circle,transparent 30%,#000 32% 68%,transparent 70%);animation:spin .5s steps(4) infinite;opacity:.8}
+.lvl{position:absolute;bottom:8px;font-size:13px;font-weight:600;color:var(--ink);max-width:45%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lvl.l{left:12px} .lvl.r{right:12px}
+.lvl b{font:400 17px var(--display);letter-spacing:.04em;color:var(--nudge);margin-left:4px}
+@keyframes bob{to{transform:translateY(-3px)}}
+@keyframes rush{to{transform:translateX(-28px)}}
+@keyframes pushL{from{width:calc((100% - 92px)*var(--a))}to{width:calc((100% - 92px)*var(--b))}}
+@keyframes pushR{from{width:calc((100% - 92px)*(1 - var(--a)))}to{width:calc((100% - 92px)*(1 - var(--b)))}}
+@keyframes pushC{from{left:calc(46px + (100% - 92px)*var(--a))}to{left:calc(46px + (100% - 92px)*var(--b))}}
+@keyframes spin{to{transform:rotate(90deg)}}
+.row.done .tick{animation:zap .35s ease-out}
+@keyframes zap{from{box-shadow:0 0 0 0 rgb(255 138 30/.8)}to{box-shadow:0 0 0 14px rgb(255 138 30/0)}}
+.toast:not([hidden]){display:flex;align-items:center;gap:12px}
+.toast .undo{color:#B84A00;font-weight:800;min-height:32px;white-space:nowrap}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.chip.mode{border-color:var(--ki-a);color:var(--ki-a)}
+.tag.store{background:transparent;border:1px solid var(--line);color:var(--muted)}
+.name small{font-weight:400;color:var(--muted);font-size:13px}
+.name.dim{color:var(--muted);font-weight:500}
+.shopbar{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;font:400 26px var(--display);letter-spacing:.03em;color:var(--nudge)}
+body.shop .arena,body.shop .addbar,body.shop nav,body.shop header{display:none}
+body.shop .app{padding-bottom:24px}
+body.shop .row .main{min-height:68px}
+body.shop .name{font-size:20px}
+body.shop .tick{width:32px;height:32px}
+.junk h2{font-size:30px;letter-spacing:.03em;color:var(--nudge);transform:skewX(-6deg);transform-origin:left}
+.junk p{font-size:18px;margin:0}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <h1>Boodschappen<small id="count"></small></h1>
+    <h1><span>Boodschappen</span><small id="count"></small></h1>
     <button class="status" id="statusBtn" aria-label="Instellingen en synchronisatie"><span class="dot" id="dot"></span><span id="statusTxt"></span></button>
   </header>
+
+  <div class="arena" id="arena"><canvas id="spL" width="12" height="14" aria-hidden="true"></canvas><canvas id="spR" width="12" height="14" aria-hidden="true"></canvas><i class="beam l"></i><i class="beam r"></i><i class="clash"></i><span class="lvl l" id="lvlL"></span><span class="lvl r" id="lvlR"></span></div>
 
   <div class="addbar" id="addbar">
     <form class="addrow" id="addForm" autocomplete="off">
@@ -214,19 +248,31 @@ function h(tag, attrs, ...kids) {
   return e;
 }
 function svg(html) { const s = document.createElement("span"); s.innerHTML = html; return s.firstChild; }
-const TICK = '<svg viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7.5l3 3 6-7"/></svg>';
+const TICK = '<svg viewBox="0 0 14 14" fill="none" stroke="#1A0E00" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7.5l3 3 6-7"/></svg>';
 function ago(t) {
   const d = Math.floor((new Date().setHours(0,0,0,0) - new Date(t).setHours(0,0,0,0)) / DAY);
   return d <= 0 ? "vandaag" : d === 1 ? "gisteren" : d < 14 ? d + " dagen geleden" : Math.round(d / 7) + " weken geleden";
 }
 const clock = t => new Date(t).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
+const UNITS = "x|kg|kilo|gram|gr|g|liter|l|ml|cl|dl|el|tl|eetlepels?|theelepels?|stuks?|pak(?:ken|jes?)?|zak(?:ken|jes?)?|blik(?:ken|jes?)?|fles(?:sen|jes?)?|pot(?:ten|jes?)?|tenen|teentjes?|teen|bos(?:jes?)?|takjes?|plak(?:ken|jes?)?|snuf(?:je)?|hand(?:je)?|bol(?:len|letjes?)?";
+const ENTRY_RE = new RegExp("^(\\d+(?:[.,/]\\d+)?(?:\\s?[-–]\\s?\\d+)?\\s?(?:" + UNITS + ")?)\\s+(.+)$", "i");
 function parseEntry(raw) {
   const s = raw.trim().replace(/\s+/g, " ");
-  const m = s.match(/^(\d+(?:[.,]\d+)?\s?(?:x|kg|kilo|g|gr|gram|l|liter|ml|cl|stuks?|pak(?:ken)?|zak(?:ken)?|blik(?:ken)?|fles(?:sen)?|potten|pot)?)\s+(.+)$/i);
+  const m = s.match(ENTRY_RE);
   return m ? { name: cap(m[2]), note: m[1] } : { name: cap(s), note: "" };
 }
+// Maakt van een geplakte receptregel een ingrediënt; geeft "" terug voor kopjes en bereidingstekst.
+function cleanLine(l) {
+  const t = l.replace(/^[\s\-–•*·▢□☐◻✓]+/, "").replace(/^\d+[.)]\s+(?=\D)/, "").replace(/½/g, "0,5").replace(/¼/g, "0,25").replace(/¾/g, "0,75")
+    .replace(/\(.*?\)/g, "").replace(/,\s.*$/, "").trim();
+  return !t || t.length > 60 || /:$/.test(t) || !/[a-zà-ÿ]/i.test(t) ? "" : t;
+}
 let toastTimer;
-function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 2200); }
+function toast(msg, undo) {
+  const t = $("toast"); t.replaceChildren(msg);
+  if (undo) t.append(h("button", { class: "undo", onclick: () => { t.hidden = true; undo(); } }, "Ongedaan maken"));
+  t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, undo ? 6000 : 2200);
+}
 
 /* ───────── Gegevens: lokaal bewaard, samengevoegd met de server ───────── */
 function genCode() { const a = new Uint8Array(16); crypto.getRandomValues(a); return [...a].map(x => (x % 36).toString(36)).join(""); }
@@ -237,7 +283,7 @@ try { history.replaceState(null, "", "#lijst=" + code); } catch {}
 let me = LS.get("bl:naam", "");
 let prefs = LS.get("bl:prefs", { group: true });
 let state = LS.get("bl:state:" + code, null) || { items: {}, cat: {}, dishes: {} };
-let tab = "lijst";
+let tab = "lijst", shop = false, wake = null, storeFilter = "";
 
 const isObj = v => v && typeof v === "object" && !Array.isArray(v);
 // Zelfde samenvoegregels als de server: per regel wint de nieuwste wijziging; aankoopmomenten worden verenigd.
@@ -331,7 +377,7 @@ function addItem(raw, extra) {
     return { item: open, dup: true };
   }
   const known = state.cat[k] && !state.cat[k].del ? state.cat[k] : touchCat(name);
-  const item = { id: uid(), name: known.name || name, note, cat: known.cat, done: false, by: me, t: Date.now(), u: Date.now(), ...(extra || {}) };
+  const item = { id: uid(), name: known.name || name, note, cat: known.cat, store: known.store || "", done: false, by: me, t: Date.now(), u: Date.now(), ...(extra || {}) };
   state.items[item.id] = item;
   return { item, dup: false };
 }
@@ -345,7 +391,30 @@ function retire(i) { // afgevinkt product van de lijst halen en als aankoop onth
   c.buys = [...new Set([...(c.buys || []), i.doneAt || Date.now()])].sort((a, b) => a - b).slice(-30);
   i.del = true; i.u = Date.now();
 }
-function clearDone() { liveItems().filter(i => i.done).forEach(retire); commit(); toast("Opgeruimd en onthouden voor de volgende keer"); }
+function revive(part, ids) { ids.forEach(id => { const r = state[part][id]; if (r) { r.del = false; r.u = Date.now(); } }); commit(); }
+function clearDone() {
+  const done = liveItems().filter(i => i.done), ids = done.map(i => i.id);
+  done.forEach(retire); commit(); toast("Opgeruimd en onthouden", () => revive("items", ids));
+}
+async function setShop(on) {
+  shop = on;
+  try { if (on && navigator.wakeLock) wake = await navigator.wakeLock.request("screen"); else if (wake) { await wake.release(); wake = null; } } catch {}
+  render(); window.scrollTo(0, 0);
+}
+/* Krachtniveau: één teller per persoon, alleen door die persoon bijgewerkt (reist mee in de productenlijst, verborgen). */
+const kKey = n => "~kracht:" + keyOf(n);
+const kracht = n => { const r = state.cat[kKey(n)]; return r && typeof r.kracht === "number" ? r.kracht : 0; };
+function bump(d) { if (!me) return; const k = kKey(me); state.cat[k] = { name: me, kracht: kracht(me) + d, buys: [], del: true, u: Date.now() }; }
+function rival() { let best = null; for (const k in state.cat) if (k.startsWith("~kracht:") && k !== kKey(me)) { const r = state.cat[k]; if (!best || r.u > best.u) best = r; } return best; }
+const dkey = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+function week() {
+  const t = new Date(), out = [];
+  for (let n = 0; n < 7; n++) {
+    const x = new Date(t.getFullYear(), t.getMonth(), t.getDate() + n);
+    out.push({ key: dkey(x), label: n === 0 ? "Vandaag" : n === 1 ? "Morgen" : cap(x.toLocaleDateString("nl-NL", { weekday: "long" })), sub: x.toLocaleDateString("nl-NL", { day: "numeric", month: "short" }) });
+  }
+  return out;
+}
 function tidy() { // wat langer dan 18 uur geleden is afgevinkt, ruimt zichzelf op
   let any = false;
   for (const i of liveItems()) if (i.done && i.doneAt && Date.now() - i.doneAt > 18 * 36e5) { retire(i); any = true; }
@@ -365,11 +434,47 @@ function nudges() {
   return out.sort((a, b) => a.rank - b.rank).slice(0, 12);
 }
 
+/* ───────── Ongezond? Dan eerst even langs de trainer ───────── */
+const JUNK_PART = ["chips","chocola","snoep","koek","taart","frisdrank","energy","pizza","friet","roomijs","donut","popcorn","zoutjes","limonade","nutella","chocopasta","hagelslag","stroopwafel","borrelno","frikandel","kroket","bitterbal","winegum","lolly","gebak","croissant","milkshake","speculaas","pepernoten","kruidnoten","marsepein","oliebol","brownie","muffin","cake"];
+const JUNK_WORD = ["ijs","ijsje","ijsjes","drop","bier","wijn","cola","fanta","sprite","sinas","ijsthee","mayonaise","mayo","red bull","nootjes","toastjes","m&m's","wodka","whisky","rosé"];
+function isJunk(name) {
+  const n = keyOf(name);
+  return JUNK_PART.some(w => n.includes(w)) || JUNK_WORD.some(w => (" " + n + " ").includes(" " + w + " "));
+}
+const JUNK_LINES = [
+  "{naam}, je krachtniveau daalt al bij het typen. Echt {product}?",
+  "Weet je het zeker, {naam}? {product} is geen trainingsvoer.",
+  "{naam}! Je trainer kijkt mee over je schouder. {product}, serieus?",
+  "Terwijl jij {product} eet, wordt je rivaal sterker, {naam}.",
+  "Een echte krijger traint onder tienvoudige zwaartekracht. Jij kiest {product}, {naam}?",
+  "{product}… Het hele universum houdt zijn adem in, {naam}.",
+  "Cheatday-transformatie activeren, {naam}? Dit kan niet ongedaan worden. Nou ja, wel. Maar toch.",
+  "{naam}, dit is het moment waarop de held twijfelt. {product}: ja of nee?",
+  "Zelfs de eindbaas vindt {product} een riskante zet, {naam}.",
+  "{naam}, je hebt nog één wens over en je kiest {product}?"
+];
+let lastLine = -1;
+function guard(name, go) {
+  if (!isJunk(name)) return go();
+  let n; do { n = Math.floor(Math.random() * JUNK_LINES.length); } while (n === lastLine); lastLine = n;
+  const line = JUNK_LINES[n].replaceAll("{naam}", me || "krijger").replaceAll("{product}", name.toLowerCase());
+  openSheet(h("div", { class: "junk" }, h("h2", null, "Wacht even!")), h("div", { class: "junk" }, h("p", null, cap(line))),
+    h("div", { class: "actions" },
+      h("button", { class: "btn ghost", onclick: () => {
+        closeSheet();
+        const today = dkey(new Date()), s = LS.get("bl:sterk", {}), n = s.day === today ? s.n : 0;
+        if (n < 3) { LS.set("bl:sterk", { day: today, n: n + 1 }); bump(1); commit(); toast("Sterk gebleven. Krachtniveau +1"); }
+        else toast("Sterk gebleven. Je bonuspunten voor vandaag zijn op.");
+      } }, "Nee, ik blijf sterk"),
+      h("button", { class: "btn", onclick: () => { closeSheet(); bump(-1); go(); toast("Cheatday. Krachtniveau -1"); } }, "Ja, cheatday!")));
+}
+
 /* ───────── Weergave ───────── */
 function itemRow(i) {
   const meta = [];
   if (i.note) meta.push(h("b", null, i.note));
   if (i.dish) meta.push(h("span", { class: "tag" }, i.dish));
+  if (i.store) meta.push(h("span", { class: "tag store" }, i.store));
   if (i.done && i.doneBy) meta.push("gehaald door " + i.doneBy + ", " + clock(i.doneAt));
   else if (i.by && i.by !== me) meta.push("van " + i.by);
   const metaEl = h("div", { class: "meta" });
@@ -388,27 +493,37 @@ function group(title, color, rows, action) {
 function chip(label, sub, fn) {
   return h("button", { class: "chip", onclick: fn }, h("span", { class: "plus" }, "+"), label, sub ? h("small", null, sub) : null);
 }
-function quickAdd(name) { addItem(name); commit(); toast(name + " staat op de lijst"); }
+function quickAdd(name) { guard(name, () => { addItem(name); commit(); toast(name + " staat op de lijst"); }); }
 
 function viewLijst() {
-  const out = [], all = liveItems(), todo = all.filter(i => !i.done), done = all.filter(i => i.done).sort((a, b) => b.doneAt - a.doneAt);
-  $("count").textContent = todo.length ? todo.length + " te halen" : "";
-  if (!API_URL) out.push(h("div", { class: "banner" }, "Deze lijst staat nu alleen op dit toestel. Koppel de Cloudflare Worker om samen te werken."));
-  const n = nudges();
-  if (n.length) out.push(h("section", { class: "nudge" }, h("h2", null, "Niet vergeten?"),
-    h("div", { class: "chips" }, n.map(x => chip(x.c.name, x.why, () => quickAdd(x.c.name))))));
-  if (!todo.length && !done.length) {
-    const starters = ["Melk", "Brood", "Eieren", "Bananen", "Tomaten", "Uien", "Kaas", "Koffie", "Wc-papier"].filter(s => !n.some(x => keyOf(x.c.name) === keyOf(s)));
-    out.push(h("div", { class: "empty" }, h("strong", null, "De lijst is leeg"), "Typ hierboven wat er mee moet, kies een gerecht, of begin met iets bekends."));
-    out.push(h("div", { class: "sugg", style: "justify-content:center" }, starters.map(s => chip(s, null, () => quickAdd(s)))));
+  const out = [], all = liveItems(), todoAll = all.filter(i => !i.done), done = all.filter(i => i.done).sort((a, b) => b.doneAt - a.doneAt);
+  const stores = [...new Set(todoAll.map(i => i.store).filter(Boolean))].sort((a, b) => a.localeCompare(b, "nl"));
+  if (storeFilter && !stores.includes(storeFilter)) storeFilter = "";
+  const todo = storeFilter ? todoAll.filter(i => i.store === storeFilter) : todoAll;
+  $("count").textContent = todoAll.length ? todoAll.length + " te halen" : "";
+  if (shop) out.push(h("div", { class: "shopbar" }, h("span", null, "Winkelmodus · nog " + todo.length), h("button", { class: "btn small", onclick: () => setShop(false) }, "Stop")));
+  if (!shop) {
+    if (!API_URL) out.push(h("div", { class: "banner" }, "Deze lijst staat nu alleen op dit toestel. Koppel de Cloudflare Worker om samen te werken."));
+    const n = nudges();
+    if (n.length) out.push(h("section", { class: "nudge" }, h("h2", null, "Niet vergeten?"),
+      h("div", { class: "chips" }, n.map(x => chip(x.c.name, x.why, () => quickAdd(x.c.name))))));
+    if (!todoAll.length && !done.length) {
+      const starters = ["Melk", "Brood", "Eieren", "Bananen", "Tomaten", "Uien", "Kaas", "Koffie", "Wc-papier"].filter(s => !n.some(x => keyOf(x.c.name) === keyOf(s)));
+      out.push(h("div", { class: "empty" }, h("strong", null, "De lijst is leeg"), "Typ hierboven wat er mee moet, kies een gerecht, of begin met iets bekends."));
+      out.push(h("div", { class: "sugg", style: "justify-content:center" }, starters.map(s => chip(s, null, () => quickAdd(s)))));
+    }
   }
+  const fchip = (label, v) => h("button", { class: "chip" + (storeFilter === v ? " on" : ""), ariaPressed: String(storeFilter === v), onclick: () => { storeFilter = v; render(); } }, label);
+  if (todoAll.length && (!shop || stores.length)) out.push(h("div", { class: "tools" },
+    shop ? null : h("button", { class: "chip mode", onclick: () => setShop(true) }, "Winkelmodus"),
+    stores.length ? [fchip("Alles", ""), ...stores.map(s => fchip(s + " " + todoAll.filter(i => i.store === s).length, s))] : null));
   if (prefs.group) {
     for (const [id, title, color] of CATS) {
       const rows = todo.filter(i => (CAT_NAME[i.cat] ? i.cat : "overig") === id).sort((a, b) => a.name.localeCompare(b.name, "nl"));
       if (rows.length) out.push(group(title, color, rows.map(itemRow)));
     }
   } else if (todo.length) out.push(group("Te halen", null, todo.sort((a, b) => b.t - a.t).map(itemRow)));
-  if (todo.length === 0 && done.length) out.push(h("div", { class: "empty" }, h("strong", null, "Alles is binnen"), "Ruim de lijst op, dan onthoudt de app wat jullie gehaald hebben."));
+  if (todoAll.length === 0 && (done.length || shop)) out.push(h("div", { class: "empty" }, h("strong", null, "Missie volbracht!"), done.length ? "Ruim de lijst op, dan onthoudt de app wat jullie gehaald hebben." : "Er staat niets meer op de lijst."));
   if (done.length) out.push(group("Gehaald (" + done.length + ")", null, done.map(itemRow),
     h("button", { class: "act", onclick: clearDone }, "Opruimen")));
   return out;
@@ -416,15 +531,25 @@ function viewLijst() {
 
 function viewGerechten() {
   $("count").textContent = "";
-  const ds = liveDishes(), out = [];
-  out.push(h("p", { class: "lead" }, "Bewaar per gerecht wat je ervoor nodig hebt. Met één tik staat alles op de lijst."));
-  if (ds.length) out.push(h("div", { class: "card", style: "margin-bottom:14px" }, ds.map(d =>
-    h("div", { class: "row" },
-      h("button", { class: "main", onclick: () => useDish(d.id) },
-        h("span", { class: "txt" }, h("div", { class: "name" }, d.name),
-          h("div", { class: "meta" }, d.ing.length + " ingrediënten · " + d.ing.slice(0, 4).map(x => x.name).join(", ") + (d.ing.length > 4 ? "…" : "")))),
-      h("button", { class: "icon", ariaLabel: d.name + " bewerken", onclick: () => editDish(d.id) }, "⋯")))));
-  else out.push(h("div", { class: "empty" }, h("strong", null, "Nog geen gerechten"), "Voeg jullie vaste recepten toe, dan hoef je nooit meer na te denken over wat erbij hoort."));
+  const ds = liveDishes(), out = [], days = week();
+  out.push(h("p", { class: "lead" }, "Bewaar per gerecht wat je ervoor nodig hebt, plan de week en zet alles met één tik op de lijst."));
+  if (ds.length) {
+    const planned = days.some(d => ds.some(x => (x.days || []).includes(d.key)));
+    out.push(group("Weekmenu", null, days.map(d => {
+      const on = ds.filter(x => (x.days || []).includes(d.key));
+      return h("div", { class: "row" },
+        h("button", { class: "main", onclick: () => pickDish(d) },
+          h("span", { class: "txt" }, h("div", { class: "name" + (on.length ? "" : " dim") }, d.label + " ", h("small", null, d.sub)),
+            h("div", { class: "meta" }, on.length ? on.map(x => x.name).join(" + ") : "Tik om een gerecht te kiezen"))),
+        on.length ? h("button", { class: "icon", ariaLabel: d.label + " leegmaken", onclick: () => { on.forEach(x => { x.days = x.days.filter(k => k !== d.key); x.u = Date.now(); }); commit(); } }, "×") : null);
+    }), planned ? h("button", { class: "act", onclick: useWeek }, "Week op de lijst") : null));
+    out.push(group("Gerechten", null, ds.map(d =>
+      h("div", { class: "row" },
+        h("button", { class: "main", onclick: () => useDish(d.id) },
+          h("span", { class: "txt" }, h("div", { class: "name" }, d.name),
+            h("div", { class: "meta" }, d.ing.length + " ingrediënten · " + d.ing.slice(0, 4).map(x => x.name).join(", ") + (d.ing.length > 4 ? "…" : "")))),
+        h("button", { class: "icon", ariaLabel: d.name + " bewerken", onclick: () => editDish(d.id) }, "⋯")))));
+  } else out.push(h("div", { class: "empty" }, h("strong", null, "Nog geen gerechten"), "Voeg jullie vaste recepten toe, dan hoef je nooit meer na te denken over wat erbij hoort."));
   out.push(h("button", { class: "btn", style: "width:100%", onclick: () => editDish(null) }, "Nieuw gerecht"));
   return out;
 }
@@ -454,6 +579,10 @@ function viewVast() {
 }
 
 function render() {
+  document.body.classList.toggle("shop", shop && tab === "lijst");
+  const rv = rival(), mine = kracht(me), theirs = rv ? rv.kracht || 0 : 0, tilt = Math.max(-1, Math.min(1, (mine - theirs) / 10)) * 0.15;
+  $("arena").style.setProperty("--a", (0.42 + tilt).toFixed(3)); $("arena").style.setProperty("--b", (0.58 + tilt).toFixed(3));
+  $("lvlL").replaceChildren(me || "Jij", h("b", null, String(mine))); $("lvlR").replaceChildren(h("b", { style: "margin:0 4px 0 0" }, String(theirs)), rv ? rv.name : "Rivaal");
   const v = $("view");
   v.replaceChildren(...(tab === "lijst" ? viewLijst() : tab === "gerechten" ? viewGerechten() : viewVast()));
   document.querySelectorAll("nav button").forEach(b => b.dataset.tab === tab ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
@@ -474,7 +603,7 @@ function suggestions(q) {
 function submitAdd(raw) {
   if (!raw.trim()) return;
   if (tab === "vast") { const { name } = parseEntry(raw); touchCat(name, { staple: true }); commit(); toast(name + " is nu een vaste boodschap"); }
-  else { const r = addItem(raw); commit(); if (r && r.dup) toast(r.item.name + " stond al op de lijst"); }
+  else guard(parseEntry(raw).name, () => { const r = addItem(raw); commit(); if (r && r.dup) toast(r.item.name + " stond al op de lijst"); });
   $("addInput").value = ""; $("sugg").replaceChildren();
 }
 $("addForm").addEventListener("submit", e => { e.preventDefault(); submitAdd($("addInput").value); $("addInput").focus(); });
@@ -490,56 +619,78 @@ $("overlay").addEventListener("click", e => { if (e.target === $("overlay") && m
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("overlay").hidden && me) closeSheet(); });
 const field = (label, input) => h("label", null, label, input);
 
+const STORES = ["Supermarkt", "Toko", "Markt", "Drogist", "Bakker", "Slager"];
 function editItem(id) {
   const i = state.items[id]; if (!i) return;
   const name = h("input", { type: "text", id: "ei-name", value: i.name });
   const note = h("input", { type: "text", id: "ei-note", value: i.note || "", placeholder: "bv. 2 pakken, de grote, rijp" });
   const cat = h("select", { id: "ei-cat" }, CATS.map(c => h("option", { value: c[0], selected: c[0] === i.cat }, c[1])));
+  const known = [...new Set([...STORES, ...Object.values(state.cat).map(c => c.store).filter(Boolean)])];
+  const store = h("input", { type: "text", id: "ei-store", value: i.store || "", placeholder: "Leeg = maakt niet uit", list: "ei-stores" });
   const st = h("input", { type: "checkbox", id: "ei-staple", checked: !!(state.cat[keyOf(i.name)] || {}).staple });
   openSheet(h("h2", null, "Product aanpassen"), field("Naam", name), field("Hoeveel of welke", note), field("Afdeling", cat),
+    field("Winkel", store), h("datalist", { id: "ei-stores" }, known.map(s => h("option", { value: s }))),
     h("label", { class: "check" }, st, h("span", null, "Vaste boodschap ", h("small", null, "herinner ons hieraan"))),
     h("div", { class: "actions" },
-      h("button", { class: "btn danger", onclick: () => { i.del = true; i.u = Date.now(); commit(); closeSheet(); } }, "Verwijder"),
+      h("button", { class: "btn danger", onclick: () => { i.del = true; i.u = Date.now(); commit(); closeSheet(); toast(i.name + " verwijderd", () => revive("items", [id])); } }, "Verwijder"),
       h("button", { class: "btn", onclick: () => {
-        const nm = cap(name.value.trim()) || i.name;
-        Object.assign(i, { name: nm, note: note.value.trim(), cat: cat.value, u: Date.now() });
-        touchCat(nm, { name: nm, cat: cat.value, staple: st.checked }); commit(); closeSheet();
+        const nm = cap(name.value.trim()) || i.name, sv = cap(store.value.trim());
+        Object.assign(i, { name: nm, note: note.value.trim(), cat: cat.value, store: sv, u: Date.now() });
+        touchCat(nm, { name: nm, cat: cat.value, store: sv, staple: st.checked }); commit(); closeSheet();
       } }, "Bewaar")));
 }
 
 function editDish(id) {
   const d = id ? state.dishes[id] : null;
-  const name = h("input", { type: "text", id: "ed-name", value: d ? d.name : "", placeholder: "bv. Ghormeh sabzi", "data-focus": d ? null : "1" });
-  const ing = h("textarea", { id: "ed-ing", placeholder: "Eén ingrediënt per regel, bv.\n500 g lamsvlees\n2 uien\nkidneybonen" },
+  const name = h("input", { type: "text", id: "ed-name", value: d ? d.name : "", placeholder: "bv. Pasta pesto", "data-focus": d ? null : "1" });
+  const ing = h("textarea", { id: "ed-ing", placeholder: "Eén ingrediënt per regel, bv.\n500 g penne\n2 uien\npesto" },
     d ? d.ing.map(x => (x.note ? x.note + " " : "") + x.name).join("\n") : "");
   openSheet(h("h2", null, d ? "Gerecht aanpassen" : "Nieuw gerecht"), field("Naam van het gerecht", name), field("Ingrediënten", ing),
+    h("p", { class: "hint" }, "Je kunt hier ook de ingrediëntenlijst van een receptensite plakken. Opsommingstekens, kopjes en bereidingstekst haalt de app er zelf uit."),
     h("div", { class: "actions" },
-      d ? h("button", { class: "btn danger", onclick: () => { d.del = true; d.u = Date.now(); commit(); closeSheet(); } }, "Verwijder") : h("button", { class: "btn ghost", onclick: closeSheet }, "Annuleer"),
+      d ? h("button", { class: "btn danger", onclick: () => { d.del = true; d.u = Date.now(); commit(); closeSheet(); toast(d.name + " verwijderd", () => revive("dishes", [id])); } }, "Verwijder") : h("button", { class: "btn ghost", onclick: closeSheet }, "Annuleer"),
       h("button", { class: "btn", onclick: () => {
         const nm = name.value.trim(); if (!nm) { name.focus(); return; }
-        const list = ing.value.split("\n").map(l => l.trim()).filter(Boolean).map(parseEntry);
+        const list = ing.value.split("\n").map(cleanLine).filter(Boolean).map(parseEntry);
         const rec = d || { id: uid() };
         Object.assign(rec, { name: cap(nm), ing: list, del: false, u: Date.now() });
         state.dishes[rec.id] = rec; commit(); closeSheet();
       } }, "Bewaar")));
 }
 
-function useDish(id) {
-  const d = state.dishes[id]; if (!d) return;
-  const boxes = d.ing.map((x, n) => {
-    const there = liveItems().some(i => !i.done && keyOf(i.name) === keyOf(x.name));
-    const cb = h("input", { type: "checkbox", id: "ud-" + n, checked: !there });
-    return { x, cb, el: h("label", { class: "check" }, cb, h("span", null, (x.note ? x.note + " " : "") + x.name + " ", there ? h("small", null, "staat al op de lijst") : null)) };
+function ingredientSheet(title, groups) {
+  const boxes = [], body = [];
+  groups.forEach((g, gi) => {
+    if (groups.length > 1) body.push(h("p", { class: "hint", style: "font-weight:700;margin-top:8px" }, g.name));
+    g.ing.forEach((x, n) => {
+      const there = liveItems().some(i => !i.done && keyOf(i.name) === keyOf(x.name));
+      const cb = h("input", { type: "checkbox", id: "ud-" + gi + "-" + n, checked: !there });
+      boxes.push({ x, cb, dish: g.name });
+      body.push(h("label", { class: "check" }, cb, h("span", null, (x.note ? x.note + " " : "") + x.name + " ", there ? h("small", null, "staat al op de lijst") : null)));
+    });
   });
-  openSheet(h("h2", null, d.name), h("p", { class: "hint" }, "Vink uit wat jullie nog in huis hebben."),
-    h("div", null, boxes.map(b => b.el)),
+  openSheet(h("h2", null, title), h("p", { class: "hint" }, "Vink uit wat jullie nog in huis hebben."), h("div", null, body),
     h("div", { class: "actions" },
       h("button", { class: "btn ghost", onclick: closeSheet }, "Annuleer"),
       h("button", { class: "btn", onclick: () => {
         const pick = boxes.filter(b => b.cb.checked);
-        pick.forEach(b => addItem((b.x.note ? b.x.note + " " : "") + b.x.name, { dish: d.name }));
-        commit(); closeSheet(); tab = "lijst"; render(); toast(pick.length + " ingrediënten voor " + d.name + " toegevoegd");
+        pick.forEach(b => addItem((b.x.note ? b.x.note + " " : "") + b.x.name, { dish: b.dish }));
+        commit(); closeSheet(); tab = "lijst"; render(); toast(pick.length + " ingrediënten toegevoegd");
       } }, "Zet op de lijst")));
+}
+function useDish(id) { const d = state.dishes[id]; if (d) ingredientSheet(d.name, [d]); }
+function useWeek() {
+  const keys = week().map(d => d.key);
+  ingredientSheet("Weekmenu", liveDishes().filter(d => (d.days || []).some(k => keys.includes(k))));
+}
+function pickDish(day) {
+  const today = dkey(new Date());
+  openSheet(h("h2", null, "Wat eten we " + day.label.toLowerCase() + "?"),
+    h("div", { class: "card" }, liveDishes().map(d => h("div", { class: "row" },
+      h("button", { class: "main", onclick: () => {
+        d.days = [...new Set([...(d.days || []).filter(k => k >= today), day.key])]; d.u = Date.now(); commit(); closeSheet();
+      } }, h("span", { class: "txt" }, h("div", { class: "name" }, d.name)))))),
+    h("div", { class: "actions" }, h("button", { class: "btn ghost", onclick: closeSheet }, "Annuleer")));
 }
 
 function askName(first) {
@@ -570,7 +721,19 @@ function settings() {
 $("statusBtn").addEventListener("click", settings);
 document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => { tab = b.dataset.tab; $("addInput").value = ""; $("sugg").replaceChildren(); render(); window.scrollTo(0, 0); }));
 
+/* ───────── Pixelvechters (eigen ontwerp) ───────── */
+function sprite(id, rows, pal, flip) {
+  const c = $(id).getContext("2d");
+  rows.forEach((r, y) => [...r].forEach((ch, x) => { if (pal[ch]) { c.fillStyle = pal[ch]; c.fillRect(flip ? 11 - x : x, y, 1, 1); } }));
+}
+sprite("spL", ["....kkkk....", "...kkkkkk...", "...rrrrrrr..", "...ksssks...", "...sssssss..", "....ssss....", "...wwwwwsss.", "..wwwwwwsss.", "..swwwww....", "...wwwww....", "...ggggg....", "...gg.ggg...", "..gg...gg...", "..bb...bbb.."],
+  { k: "#2B1B12", r: "#FF5A3C", s: "#F2C29B", w: "#F5F2FF", g: "#2FB57A", b: "#7A4A22" });
+sprite("spR", ["....pppp....", "...pppppp...", "..pppppppp..", "..ppccccpp..", "..pppppppp..", "....pppp....", "...dddddppp.", "..ddddddppp.", "..pddddd....", "...ddddd....", "...ddddd....", "...dd.ddd...", "..dd...dd...", "..pp...ppp.."],
+  { p: "#8E3BD9", c: "#7CF3FF", d: "#3A2A6B" }, true);
+
 /* ───────── Start ───────── */
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+document.addEventListener("visibilitychange", () => { if (shop && document.visibilityState === "visible") setShop(true); });
 setNet(net);
 if (tidy()) LS.set("bl:state:" + code, state);
 render();
