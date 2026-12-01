@@ -106,6 +106,7 @@ nav button[aria-current="page"]{color:var(--accent)}
 .sheet{background:var(--bg);width:100%;max-width:560px;max-height:92%;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
 .sheet h2{font:400 22px var(--display);margin:0}
 .sheet label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
+.sheet .addrow input{height:44px}
 .sheet input[type=text],.sheet select,.sheet textarea{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:12px;font-size:17px;font-weight:400;color:var(--ink);width:100%}
 .sheet textarea{min-height:180px;resize:vertical}
 .sheet .check{flex-direction:row;align-items:center;gap:10px;font-size:16px;color:var(--ink);min-height:44px;font-weight:500}
@@ -262,11 +263,26 @@ function parseEntry(raw) {
   const m = s.match(ENTRY_RE);
   return m ? { name: cap(m[2]), note: m[1] } : { name: cap(s), note: "" };
 }
-// Maakt van een geplakte receptregel een ingrediënt; geeft "" terug voor kopjes en bereidingstekst.
+// Maakt van een geplakte receptregel een net ingrediënt; geeft "" terug voor kopjes en bereidingstekst.
+const SHORT = { eetlepel: "el", eetlepels: "el", theelepel: "tl", theelepels: "tl", gram: "g", gr: "g", kilo: "kg", kilogram: "kg", liter: "l", milliliter: "ml", stuk: "", stuks: "" };
 function cleanLine(l) {
-  const t = l.replace(/^[\s\-–•*·▢□☐◻✓]+/, "").replace(/^\d+[.)]\s+(?=\D)/, "").replace(/½/g, "0,5").replace(/¼/g, "0,25").replace(/¾/g, "0,75")
-    .replace(/\(.*?\)/g, "").replace(/,\s.*$/, "").trim();
-  return !t || t.length > 60 || /:$/.test(t) || !/[a-zà-ÿ]/i.test(t) ? "" : t;
+  let t = l.replace(/^[\s\-–•*·▢□☐◻✓]+/, "").replace(/^\d+[.)]\s+(?=\D)/, "").replace(/½/g, "0,5").replace(/¼/g, "0,25").replace(/¾/g, "0,75").replace(/⅓/g, "1/3")
+    .replace(/\(.*?\)/g, "").replace(/,\s.*$/, "").replace(/\s+(naar smaak|optioneel|om te garneren|voor erbij|om in te bakken)$/i, "").replace(/\s+/g, " ").trim();
+  t = t.replace(/^(\d+(?:[.,/]\d+)?(?:\s?[-–]\s?\d+)?)\s*(eetlepels?|theelepels?|gram|gr|kilogram|kilo|liter|milliliter|stuks?)\s+/i, (_, n, u) => n + (SHORT[u.toLowerCase()] ? " " + SHORT[u.toLowerCase()] : "") + " ");
+  t = t.replace(/^(\d+(?:[.,/]\d+)?)(kg|g|ml|cl|dl|l|el|tl)\s+/i, (_, n, u) => n + " " + u.toLowerCase() + " ");
+  return !t || t.length > 60 || /:$/.test(t) || !/[a-zà-ÿ]/i.test(t) || /^(voor\s+)?\d+(\s?[-–]\s?\d+)?\s*(personen|persoon|pers\.?|porties|portie|minuten|min\.?|kcal)\b/i.test(t) ? "" : t;
+}
+// Haalt uit een geplakt recept alleen het stuk onder "Ingrediënten" (tot aan de bereiding), en maakt de regels netjes.
+function tidyRecipe(text) {
+  let lines = String(text).split("\n").map(x => x.trim());
+  const start = lines.findIndex(x => /^(ingredi[eë]nten|benodigdheden|dit heb je nodig|wat heb je nodig|boodschappen)\b/i.test(x));
+  if (start >= 0) {
+    lines = lines.slice(start + 1);
+    const end = lines.findIndex(x => /^(bereiding|bereidingswijze|instructies|stappen|stap 1|zo maak je|werkwijze|voorbereiding|aan de slag|methode|keukenspullen|voedingswaarden)\b/i.test(x));
+    if (end >= 0) lines = lines.slice(0, end);
+  }
+  const seen = new Set();
+  return lines.map(cleanLine).filter(x => x && !seen.has(keyOf(x)) && seen.add(keyOf(x)));
 }
 let toastTimer;
 function toast(msg, undo) {
@@ -643,16 +659,47 @@ function editItem(id) {
 
 function editDish(id) {
   const d = id ? state.dishes[id] : null;
-  const name = h("input", { type: "text", id: "ed-name", value: d ? d.name : "", placeholder: "bv. Pasta pesto", "data-focus": d ? null : "1" });
+  const name = h("input", { type: "text", id: "ed-name", value: d ? d.name : "", placeholder: "bv. Pasta pesto" });
+  const link = h("input", { type: "text", id: "ed-url", inputMode: "url", placeholder: "https://…", "data-focus": d ? null : "1" });
   const ing = h("textarea", { id: "ed-ing", placeholder: "Eén ingrediënt per regel, bv.\n500 g penne\n2 uien\npesto" },
     d ? d.ing.map(x => (x.note ? x.note + " " : "") + x.name).join("\n") : "");
-  openSheet(h("h2", null, d ? "Gerecht aanpassen" : "Nieuw gerecht"), field("Naam van het gerecht", name), field("Ingrediënten", ing),
-    h("p", { class: "hint" }, "Je kunt hier ook de ingrediëntenlijst van een receptensite plakken. Opsommingstekens, kopjes en bereidingstekst haalt de app er zelf uit."),
+  const go = h("button", { class: "btn small", type: "button" }, "Haal op");
+  const fill = list => { const cur = ing.value.trim(); ing.value = (cur ? cur + "\n" : "") + list.join("\n"); };
+  async function fetchRecipe() {
+    const u = link.value.trim(); if (!/^https?:\/\/\S+$/i.test(u)) { toast("Plak eerst de link naar het recept"); link.focus(); return; }
+    if (!API_URL) { toast("Ophalen werkt alleen met de Cloudflare-koppeling"); return; }
+    go.disabled = true; go.textContent = "Bezig…";
+    try {
+      const r = await fetch(API_URL.replace(/\/+$/, "") + "/l/" + code + "/recept?url=" + encodeURIComponent(u));
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(data.error || "Ophalen lukte niet");
+      const list = tidyRecipe((data.ingredients || []).join("\n"));
+      if (!list.length) throw new Error("Geen ingrediënten gevonden");
+      if (!name.value.trim() && data.name) name.value = data.name;
+      fill(list); toast(list.length + " ingrediënten gevonden. Loop ze even na.");
+    } catch (e) { toast((e.message || "Ophalen lukte niet") + ". Plak anders de tekst van het recept in het vak."); }
+    go.disabled = false; go.textContent = "Haal op";
+  }
+  go.addEventListener("click", fetchRecipe);
+  link.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); fetchRecipe(); } });
+  link.addEventListener("paste", () => setTimeout(() => { if (/^https?:\/\/\S+$/i.test(link.value.trim())) fetchRecipe(); }, 0));
+  ing.addEventListener("paste", e => {
+    const t = (e.clipboardData || window.clipboardData).getData("text"); if (!t) return;
+    e.preventDefault();
+    if (/^https?:\/\/\S+$/i.test(t.trim())) { link.value = t.trim(); fetchRecipe(); return; }
+    const list = tidyRecipe(t);
+    if (list.length) { fill(list); if (t.split("\n").length > list.length + 2) toast(list.length + " ingrediënten herkend. Loop ze even na."); }
+    else toast("Daar kon ik geen ingrediënten uit halen");
+  });
+  openSheet(h("h2", null, d ? "Gerecht aanpassen" : "Nieuw gerecht"),
+    field("Recept van een site? Plak de link", h("div", { class: "addrow" }, link, go)),
+    field("Naam van het gerecht", name), field("Ingrediënten", ing),
+    h("p", { class: "hint" }, "Werkt de link niet bij een site, kopieer dan de tekst van het recept en plak die in het vak. De app haalt de ingrediënten eruit en zet ze netjes onder elkaar."),
     h("div", { class: "actions" },
       d ? h("button", { class: "btn danger", onclick: () => { d.del = true; d.u = Date.now(); commit(); closeSheet(); toast(d.name + " verwijderd", () => revive("dishes", [id])); } }, "Verwijder") : h("button", { class: "btn ghost", onclick: closeSheet }, "Annuleer"),
       h("button", { class: "btn", onclick: () => {
-        const nm = name.value.trim(); if (!nm) { name.focus(); return; }
-        const list = ing.value.split("\n").map(cleanLine).filter(Boolean).map(parseEntry);
+        const nm = name.value.trim(); if (!nm) { toast("Geef het gerecht een naam"); name.focus(); return; }
+        const list = tidyRecipe(ing.value).map(parseEntry);
         const rec = d || { id: uid() };
         Object.assign(rec, { name: cap(nm), ing: list, del: false, u: Date.now() });
         state.dishes[rec.id] = rec; commit(); closeSheet();
