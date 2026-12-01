@@ -266,21 +266,24 @@ function parseEntry(raw) {
 // Maakt van een geplakte receptregel een net ingrediënt; geeft "" terug voor kopjes en bereidingstekst.
 const SHORT = { eetlepel: "el", eetlepels: "el", theelepel: "tl", theelepels: "tl", gram: "g", gr: "g", kilo: "kg", kilogram: "kg", liter: "l", milliliter: "ml", stuk: "", stuks: "" };
 function cleanLine(l) {
-  let t = l.replace(/^[\s\-–•*·▢□☐◻✓]+/, "").replace(/^\d+[.)]\s+(?=\D)/, "").replace(/½/g, "0,5").replace(/¼/g, "0,25").replace(/¾/g, "0,75").replace(/⅓/g, "1/3")
+  // opmaak van de leesdienst weghalen: afbeeldingen, links, kopjes en vet (bij dubbele weergave telt het eerste deel)
+  l = l.replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/^\s*#+\s*/, "").replace(/^\s*[-*]\s+/, "");
+  const bold = l.indexOf("**"); l = bold > 3 ? l.slice(0, bold) : l.replace(/\*\*/g, "");
+  let t = l.replace(/^[\s\-–•*·▢□☐◻✓]+/, "").replace(/^\d+[.)]\s+(?=\D)/, "").replace(/½/g, "0,5").replace(/¼/g, "0,25").replace(/¾/g, "0,75").replace(/⅓/g, "1/3").replace(/^(\d+)\.(\d+)/, "$1,$2")
     .replace(/\(.*?\)/g, "").replace(/,\s.*$/, "").replace(/\s+(naar smaak|optioneel|om te garneren|voor erbij|om in te bakken)$/i, "").replace(/\s+/g, " ").trim();
   t = t.replace(/^(\d+(?:[.,/]\d+)?(?:\s?[-–]\s?\d+)?)\s*(eetlepels?|theelepels?|gram|gr|kilogram|kilo|liter|milliliter|stuks?)\s+/i, (_, n, u) => n + (SHORT[u.toLowerCase()] ? " " + SHORT[u.toLowerCase()] : "") + " ");
   t = t.replace(/^(\d+(?:[.,/]\d+)?)(kg|g|ml|cl|dl|l|el|tl)\s+/i, (_, n, u) => n + " " + u.toLowerCase() + " ");
   return !t || t.length > 60 || /:$/.test(t) || !/[a-zà-ÿ]/i.test(t) || /^(voor\s+)?\d+(\s?[-–]\s?\d+)?\s*(personen|persoon|pers\.?|porties|portie|minuten|min\.?|kcal)\b/i.test(t) ? "" : t;
 }
 // Haalt uit een geplakt recept alleen het stuk onder "Ingrediënten" (tot aan de bereiding), en maakt de regels netjes.
-function tidyRecipe(text) {
-  let lines = String(text).split("\n").map(x => x.trim());
+function tidyRecipe(text, strict) {
+  let lines = String(text).split("\n").map(x => x.trim().replace(/^#+\s*/, "").replace(/^\*\*(.+)\*\*$/, "$1"));
   const start = lines.findIndex(x => /^(ingredi[eë]nten|benodigdheden|dit heb je nodig|wat heb je nodig|boodschappen)\b/i.test(x));
   if (start >= 0) {
     lines = lines.slice(start + 1);
     const end = lines.findIndex(x => /^(bereiding|bereidingswijze|instructies|stappen|stap 1|zo maak je|werkwijze|voorbereiding|aan de slag|methode|keukenspullen|voedingswaarden)\b/i.test(x));
     if (end >= 0) lines = lines.slice(0, end);
-  }
+  } else if (strict) return [];
   const seen = new Set();
   return lines.map(cleanLine).filter(x => x && !seen.has(keyOf(x)) && seen.add(keyOf(x)));
 }
@@ -657,7 +660,7 @@ function editItem(id) {
       } }, "Bewaar")));
 }
 
-function editDish(id) {
+function editDish(id, pre) {
   const d = id ? state.dishes[id] : null;
   const name = h("input", { type: "text", id: "ed-name", value: d ? d.name : "", placeholder: "bv. Pasta pesto" });
   const link = h("input", { type: "text", id: "ed-url", inputMode: "url", placeholder: "https://…", "data-focus": d ? null : "1" });
@@ -673,9 +676,9 @@ function editDish(id) {
       const r = await fetch(API_URL.replace(/\/+$/, "") + "/l/" + code + "/recept?url=" + encodeURIComponent(u));
       const data = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(data.error || "Ophalen lukte niet");
-      const list = tidyRecipe((data.ingredients || []).join("\n"));
+      const list = data.text ? tidyRecipe(data.text, true) : tidyRecipe((data.ingredients || []).join("\n"));
       if (!list.length) throw new Error("Geen ingrediënten gevonden");
-      if (!name.value.trim() && data.name) name.value = data.name;
+      if (!name.value.trim() && data.name) name.value = data.name.split(/\s+[|–-]\s+/)[0].replace(/\s+recept$/i, "").trim();
       fill(list); toast(list.length + " ingrediënten gevonden. Loop ze even na.");
     } catch (e) { toast((e.message || "Ophalen lukte niet") + ". Plak anders de tekst van het recept in het vak."); }
     go.disabled = false; go.textContent = "Haal op";
@@ -694,7 +697,7 @@ function editDish(id) {
   openSheet(h("h2", null, d ? "Gerecht aanpassen" : "Nieuw gerecht"),
     field("Recept van een site? Plak de link", h("div", { class: "addrow" }, link, go)),
     field("Naam van het gerecht", name), field("Ingrediënten", ing),
-    h("p", { class: "hint" }, "Werkt de link niet bij een site, kopieer dan de tekst van het recept en plak die in het vak. De app haalt de ingrediënten eruit en zet ze netjes onder elkaar."),
+    h("p", { class: "hint" }, "Werkt de link niet bij een site, kopieer dan de tekst van het recept en plak die in het vak. Op Android kun je een recept ook vanuit je browser via Delen naar deze app sturen."),
     h("div", { class: "actions" },
       d ? h("button", { class: "btn danger", onclick: () => { d.del = true; d.u = Date.now(); commit(); closeSheet(); toast(d.name + " verwijderd", () => revive("dishes", [id])); } }, "Verwijder") : h("button", { class: "btn ghost", onclick: closeSheet }, "Annuleer"),
       h("button", { class: "btn", onclick: () => {
@@ -704,6 +707,8 @@ function editDish(id) {
         Object.assign(rec, { name: cap(nm), ing: list, del: false, u: Date.now() });
         state.dishes[rec.id] = rec; commit(); closeSheet();
       } }, "Bewaar")));
+  if (pre && pre.url) { link.value = pre.url; fetchRecipe(); }
+  else if (pre && pre.text) { const list = tidyRecipe(pre.text); if (list.length) fill(list); }
 }
 
 function ingredientSheet(title, groups) {
@@ -788,6 +793,14 @@ setNet(net);
 if (tidy()) LS.set("bl:state:" + code, state);
 render();
 if (!me) askName(true);
+// Gedeeld vanuit de browser (Android: Delen → Boodschappen): meteen een nieuw gerecht openen
+{
+  const sp = new URLSearchParams(location.search), all = [sp.get("url"), sp.get("text"), sp.get("title")].filter(Boolean).join("\n");
+  if (all) {
+    try { history.replaceState(null, "", location.pathname + "#lijst=" + code); } catch {}
+    if (me) { tab = "gerechten"; render(); const m = all.match(/https?:\/\/\S+/); editDish(null, m ? { url: m[0] } : { text: sp.get("text") || "" }); }
+  }
+}
 sync(false);
 setInterval(() => { if (document.visibilityState === "visible") sync(false); }, 4000);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") sync(false); });
