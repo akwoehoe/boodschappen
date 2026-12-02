@@ -103,6 +103,8 @@ nav button[aria-current="page"]{color:var(--accent)}
 
 .overlay{position:fixed;inset:0;background:rgb(20 12 26/.5);z-index:20;display:flex;align-items:flex-end;justify-content:center}
 .overlay[hidden]{display:none}
+.overlay.top{align-items:flex-start}
+.overlay.top .sheet{border-radius:0 0 22px 22px;padding-top:calc(18px + env(safe-area-inset-top))}
 .sheet{background:var(--bg);width:100%;max-width:560px;max-height:92%;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
 .sheet h2{font:400 22px var(--display);margin:0}
 .sheet label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
@@ -115,7 +117,7 @@ nav button[aria-current="page"]{color:var(--accent)}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 .actions .btn{flex:1}
 .hint{font-size:14px;color:var(--muted);margin:0}
-.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px;z-index:30;max-width:90%}
+.toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));box-shadow:0 6px 24px rgb(0 0 0/.45);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px;z-index:30;max-width:90%}
 .toast[hidden]{display:none}
 /* Arena: twee pixelvechters die elkaars energiestraal wegduwen; het botspunt schuift mee met het krachtniveau */
 .arena{position:relative;height:100px;border-radius:18px;overflow:hidden;margin-bottom:10px;flex:none;--a:.42;--b:.58;
@@ -481,6 +483,8 @@ function guard(name, go) {
   if (!isJunk(name)) return go();
   let n; do { n = Math.floor(Math.random() * JUNK_LINES.length); } while (n === lastLine); lastLine = n;
   const line = JUNK_LINES[n].replaceAll("{naam}", me || "krijger").replaceAll("{product}", name.toLowerCase());
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); // toetsenbord weg
+  $("overlay").classList.add("top");
   openSheet(h("div", { class: "junk" }, h("h2", null, "Wacht even!")), h("div", { class: "junk" }, h("p", null, cap(line))),
     h("div", { class: "actions" },
       h("button", { class: "btn ghost", onclick: () => {
@@ -629,15 +633,15 @@ function submitAdd(raw) {
   else guard(parseEntry(raw).name, () => { const r = addItem(raw); commit(); if (r && r.dup) toast(r.item.name + " stond al op de lijst"); });
   $("addInput").value = ""; $("sugg").replaceChildren();
 }
-$("addForm").addEventListener("submit", e => { e.preventDefault(); submitAdd($("addInput").value); $("addInput").focus(); });
+$("addForm").addEventListener("submit", e => { e.preventDefault(); submitAdd($("addInput").value); if ($("overlay").hidden) $("addInput").focus(); });
 $("addInput").addEventListener("input", e => {
   const raw = e.target.value, p = parseEntry(raw);
-  $("sugg").replaceChildren(...suggestions(raw).map(s => chip(s.name, onList(keyOf(s.name)) ? "staat er al" : null, () => { submitAdd((p.note ? p.note + " " : "") + s.name); $("addInput").focus(); })));
+  $("sugg").replaceChildren(...suggestions(raw).map(s => chip(s.name, onList(keyOf(s.name)) ? "staat er al" : null, () => { submitAdd((p.note ? p.note + " " : "") + s.name); if ($("overlay").hidden) $("addInput").focus(); })));
 });
 
 /* ───────── Vensters ───────── */
 function openSheet(...kids) { $("sheet").replaceChildren(...kids); $("overlay").hidden = false; const f = $("sheet").querySelector("[data-focus]"); if (f) f.focus(); }
-function closeSheet() { $("overlay").hidden = true; $("sheet").replaceChildren(); }
+function closeSheet() { $("overlay").hidden = true; $("overlay").classList.remove("top"); $("sheet").replaceChildren(); }
 $("overlay").addEventListener("click", e => { if (e.target === $("overlay") && me) closeSheet(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("overlay").hidden && me) closeSheet(); });
 const field = (label, input) => h("label", null, label, input);
