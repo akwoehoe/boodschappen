@@ -117,7 +117,7 @@ nav button[aria-current="page"]{color:var(--accent)}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 .actions .btn{flex:1}
 .hint{font-size:14px;color:var(--muted);margin:0}
-.toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));box-shadow:0 6px 24px rgb(0 0 0/.45);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px;z-index:30;max-width:90%}
+.toast{position:fixed;left:0;right:0;margin:0 auto;width:fit-content;top:calc(12px + env(safe-area-inset-top));box-shadow:0 6px 24px rgb(0 0 0/.45);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px;z-index:30;max-width:calc(100% - 32px)}
 .toast[hidden]{display:none}
 /* Arena: twee pixelvechters die elkaars energiestraal wegduwen; het botspunt schuift mee met het krachtniveau */
 .arena{position:relative;height:100px;border-radius:18px;overflow:hidden;margin-bottom:10px;flex:none;--a:.42;--b:.58;
@@ -331,9 +331,10 @@ function merge(a, b) {
     const n = src[k]; if (!isObj(n) || typeof n.u !== "number") continue;
     const o = a.cat[k];
     const nb = Array.isArray(n.buys) ? n.buys.filter(x => typeof x === "number") : [];
-    if (!o) { a.cat[k] = { ...n, buys: [...new Set(nb)].sort((x, y) => x - y).slice(-30) }; changed = true; continue; }
+    if (!o) { a.cat[k] = { ...n, buys: [...new Set(nb)].filter(x => x > (n.cleared || 0)).sort((x, y) => x - y).slice(-30) }; changed = true; continue; }
     const ob = Array.isArray(o.buys) ? o.buys : [];
-    const buys = [...new Set([...ob, ...nb])].sort((x, y) => x - y).slice(-30);
+    const cl = (n.u > o.u ? n : o).cleared || 0;
+    const buys = [...new Set([...ob, ...nb])].filter(x => x > cl).sort((x, y) => x - y).slice(-30);
     const bc = buys.length !== ob.length || buys.some((x, i) => x !== ob[i]);
     if (n.u > o.u) { a.cat[k] = { ...n, buys }; changed = true; }
     else if (bc) { o.buys = buys; changed = true; }
@@ -390,7 +391,7 @@ const onList = k => liveItems().some(i => keyOf(i.name) === k);
 
 function touchCat(name, patch) {
   const k = keyOf(name), o = state.cat[k];
-  state.cat[k] = { name, cat: guessCat(name), staple: false, buys: [], ...(o || {}), ...(patch || {}), del: false, u: Date.now() };
+  state.cat[k] = { name, cat: guessCat(name), staple: false, buys: [], ...(o && o.del ? { cleared: o.cleared } : o || {}), ...(patch || {}), del: false, u: Date.now() };
   return state.cat[k];
 }
 function addItem(raw, extra) {
@@ -415,6 +416,13 @@ function retire(i) { // afgevinkt product van de lijst halen en als aankoop onth
   const c = touchCat(i.name, { cat: i.cat });
   c.buys = [...new Set([...(c.buys || []), i.doneAt || Date.now()])].sort((a, b) => a - b).slice(-30);
   i.del = true; i.u = Date.now();
+}
+function forget(k) { // product helemaal uit Vast & vaak halen (aankopen en ster vallen weg)
+  const c = state.cat[k]; if (!c) return;
+  const prev = { ...c, buys: [...(c.buys || [])] };
+  state.cat[k] = { ...c, buys: [], staple: false, del: true, cleared: Date.now(), u: Date.now() };
+  commit();
+  toast(c.name + " staat niet meer bij Vast & vaak", () => { state.cat[k] = { ...prev, u: Date.now() }; commit(); });
 }
 function revive(part, ids) { ids.forEach(id => { const r = state[part][id]; if (r) { r.del = false; r.u = Date.now(); } }); commit(); }
 function clearDone() {
@@ -586,6 +594,7 @@ function catRow(k, c, sub) {
     h("div", { class: "main", style: "cursor:default" }, h("span", { class: "txt" }, h("div", { class: "name" }, c.name), h("div", { class: "meta" }, sub))),
     h("button", { class: "icon" + (c.staple ? " on" : ""), ariaLabel: c.staple ? c.name + " is vast, tik om dat uit te zetten" : c.name + " vast maken", ariaPressed: String(!!c.staple),
       onclick: () => { touchCat(c.name, { staple: !c.staple }); commit(); } }, c.staple ? "★" : "☆"),
+    h("button", { class: "icon", style: "width:40px", ariaLabel: c.name + " uit Vast & vaak halen", onclick: () => forget(k) }, "×"),
     h("button", { class: "icon add", ariaLabel: c.name + " op de lijst zetten", disabled: onList(k), style: onList(k) ? "opacity:.3" : "", onclick: () => quickAdd(c.name) }, "+"));
 }
 function viewVast() {
